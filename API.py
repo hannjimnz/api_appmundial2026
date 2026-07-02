@@ -7,8 +7,9 @@ import os
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from fastapi import Depends, status
+#from fastapi.security import OAuth2PasswordRequestForm
 
 
 
@@ -249,7 +250,10 @@ def crear_usuario(usuario: UsuarioRegistro):
 
 #REGISTRO 
 @app.post("/login")
-def login(usuario: UsuarioLogin):
+
+def login(
+        form_data: OAuth2PasswordRequestForm = Depends()
+):
 
     conn = None
     cursor = None
@@ -260,13 +264,13 @@ def login(usuario: UsuarioLogin):
         cursor = conn.cursor()
 
         cursor.execute("""
-            SELECT
+            SELECT 
                 id_usuario,
                 nombre,
                 password
             FROM usuarios
             WHERE nombre = %s;
-        """, (usuario.nombre,))
+        """, (form_data.username, ))
 
         fila = cursor.fetchone()
 
@@ -280,7 +284,7 @@ def login(usuario: UsuarioLogin):
         nombre = fila[1]
         password_hash = fila[2]
 
-        if not verify_password(usuario.password, password_hash):
+        if not verify_password(form_data.password, password_hash):
             raise HTTPException(
                 status_code=401,
                 detail="Usuario o contraseña incorrectos"
