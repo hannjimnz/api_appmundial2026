@@ -1,0 +1,11 @@
+# Dependencias principales de la API
+fastapi==0.111.0 #VERSION DEL MIO 
+uvicorn[standard]==0.30.1
+
+# Conectores y ORM de Base de Datos (Asíncrono para PostgreSQL)
+asyncpg==0.29.0
+#sqlalchemy==2.0.30 ESTE NO 
+
+# Variables de entorno y validación de datos
+python-dotenv==1.0.1
+pydantic==2.7.4
